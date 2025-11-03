@@ -1,0 +1,27 @@
+body {
+  background-color: #f8faf9;
+  font-family: 'Segoe UI', sans-serif;
+}
+
+.ui.cards > .card {
+  border-radius: 15px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.ui.cards > .card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 8px 16px rgba(0,0,0,0.15);
+}
+
+.ui.cards > .card .image img {
+  border-top-left-radius: 15px;
+  border-top-right-radius: 15px;
+  height: 180px;
+  object-fit: cover;
+}
+
+.ui.cards > .card .header {
+  color: #006633;
+  font-weight: bold;
+}

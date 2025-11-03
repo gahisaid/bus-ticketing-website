@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion des Stagiaires - ISTA Ouarzazate</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Font Awesome pour les icônes -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <!-- jsPDF pour l'export PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        :root {
+            --primary-color: #1a237e;
+            --secondary-color: #283593;
+            --accent-color: #5c6bc0;
+            --light-bg: #f8f9fa;
+            --card-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            --hover-shadow: 0 12px 30px rgba(0, 0, 0, 0.15);
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e8f0 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+        }
+        
+        .main-container {
+            background-color: white;
+            border-radius: 20px;
+            box-shadow: var(--card-shadow);
+            margin: 30px auto;
+            padding: 0;
+            overflow: hidden;
+            max-width: 1400px;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+            padding: 25px 0;
+            margin-bottom: 0;
+        }
+        
+        .header h1 {
+            margin: 0;
+            font-weight: 700;
+            font-size: 1.8rem;
+        }
+        
+        .content-area {
+            padding: 30px;
+        }
+        
+        .stat-card {
+            text-align: center;
+            padding: 25px 15px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            box-shadow: var(--card-shadow);
+            transition: all 0.3s ease;
+            border: none;
+            height: 100%;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--hover-shadow);
+        }
+        
+        .stat-card i {
+            font-size: 2.8rem;
+            margin-bottom: 15px;
+            opacity: 0.9;
+        }
+        
+        .stat-card .number {
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+        
+        .stat-card .label {
+            font-size: 0.95rem;
+            color: #6c757d;
+            font-weight: 500;
+        }
+        
+        .card {
+            border-radius: 15px;
+            box-shadow: var(--card-shadow);
+            margin-bottom: 25px;
+            border: none;
+            transition: all 0.3s ease;
+        }
+        
+        .card:hover {
+            box-shadow: var(--hover-shadow);
+        }
+        
+        .card-header {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+            font-weight: 600;
+            padding: 18px 25px;
+            border-radius: 15px 15px 0 0 !important;
+            font-size: 1.1rem;
+        }
+        
+        .chart-container {
+            position: relative;
+            height: 300px;
+            margin-bottom: 10px;
+        }
+        
+        .filter-section {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+        
+        .file-input-wrapper {
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+        }
+        
+        .file-input-wrapper input[type=file] {
+            position: absolute;
+            left: 0;
+            top: 0;
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+        
+        .logo-container {
+            display: flex;
+            align-items: center;
+        }
+        
+        .logo {
+            width: 70px;
+            height: 70px;
+            background-color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        
+        .logo i {
+            font-size: 35px;
+            color: var(--primary-color);
+        }
+        
+        .footer {
+            margin-top: 30px;
+            padding: 20px 0;
+            background-color: var(--light-bg);
+            text-align: center;
+            color: #6c757d;
+            border-radius: 0 0 20px 20px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            border: none;
+            border-radius: 8px;
+            padding: 10px 20px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(26, 35, 126, 0.3);
+        }
+        
+        .accordion-button {
+            font-weight: 600;
+            padding: 18px 20px;
+            background-color: white;
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+        
+        .accordion-button:not(.collapsed) {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            color: var(--primary-color);
+            box-shadow: none;
+        }
+        
+        .accordion-button:focus {
+            box-shadow: none;
+            border-color: var(--accent-color);
+        }
+        
+        .group-indicators {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .group-indicator {
+            display: flex;
+            align-items: center;
+            background: white;
+            padding: 12px 18px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            border-left: 4px solid var(--accent-color);
+        }
+        
+        .group-indicator i {
+            margin-right: 10px;
+            font-size: 1.4rem;
+            width: 30px;
+            text-align: center;
+        }
+        
+        .group-indicator .value {
+            font-weight: 700;
+            font-size: 1.2rem;
+            margin-right: 5px;
+        }
+        
+        .group-indicator .label {
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+        
+        .group-table {
+            width: 100%;
+            border-collapse: collapse;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        
+        .group-table th {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+            padding: 14px 12px;
+            text-align: left;
+            font-weight: 600;
+        }
+        
+        .group-table td {
+            padding: 12px;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        .group-table tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+        
+        .group-table tr:hover {
+            background-color: #e9ecef;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 20px;
+        }
+        
+        .section-title {
+            color: var(--primary-color);
+            font-weight: 700;
+            margin-bottom: 25px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--accent-color);
+            display: inline-block;
+        }
+        
+        @media (max-width: 768px) {
+            .content-area {
+                padding: 20px 15px;
+            }
+            
+            .group-indicators {
+                flex-direction: column;
+            }
+            
+            .stat-card {
+                margin-bottom: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <!-- En-tête -->
+        <div class="header">
+            <div class="container">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div class="logo-container">
+                        <div class="logo">
+                            <i class="fas fa-user-graduate"></i>
+                        </div>
+                        <div>
+                            <h1><i class="fas fa-users me-2"></i>Gestion des Stagiaires</h1>
+                            <p class="mb-0">ISTA Ouarzazate</p>
+                        </div>
+                    </div>
+                    <div class="file-input-wrapper">
+                        <button class="btn btn-light">
+                            <i class="fas fa-file-excel me-2"></i>Importer Excel
+                        </button>
+                        <input type="file" id="fileInput" accept=".xlsx, .xls">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="content-area">
+            <!-- Indicateurs principaux -->
+            <h3 class="section-title"><i class="fas fa-chart-line me-2"></i>Tableau de Bord</h3>
+            <div class="row mb-5">
+                <div class="col-md-3">
+                    <div class="stat-card bg-white">
+                        <i class="fas fa-layer-group text-primary"></i>
+                        <div class="number text-primary" id="groupCount">0</div>
+                        <div class="label">Groupes (CodeDiplome)</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card bg-white">
+                        <i class="fas fa-user-graduate text-success"></i>
+                        <div class="number text-success" id="stagiaireCount">0</div>
+                        <div class="label">Stagiaires en formation</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card bg-white">
+                        <i class="fas fa-female text-info"></i>
+                        <div class="number text-info" id="femaleCount">0</div>
+                        <div class="label">Filles</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card bg-white">
+                        <i class="fas fa-male text-warning"></i>
+                        <div class="number text-warning" id="maleCount">0</div>
+                        <div class="label">Garçons</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filtres et graphiques -->
+            <div class="row mb-5">
+                <!-- Section des graphiques -->
+                <div class="col-md-9">
+                    <!-- Graphique par année d'étude -->
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <i class="fas fa-chart-bar me-2"></i>Répartition des stagiaires par année d'étude
+                        </div>
+                        <div class="card-body">
+                            <div class="chart-container">
+                                <canvas id="anneeEtudeChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Graphique par groupe et sexe -->
+                    <div class="card">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <div>
+                                <i class="fas fa-chart-pie me-2"></i>Répartition par groupe et sexe
+                            </div>
+                            <button class="btn btn-sm btn-primary" id="printChartBtn">
+                                <i class="fas fa-print me-1"></i>Imprimer le graphique
+                            </button>
+                        </div>
+                        <div class="card-body">
+                            <div class="chart-container">
+                                <canvas id="groupeSexeChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section des filtres -->
+                <div class="col-md-3">
+                    <div class="filter-section">
+                        <h5><i class="fas fa-filter me-2"></i>Filtres</h5>
+                        <div class="mb-3">
+                            <label for="anneeFilter" class="form-label">Année d'étude</label>
+                            <select class="form-select" id="anneeFilter">
+                                <option value="all">Toutes les années</option>
+                                <option value="1ère année">1ère année</option>
+                                <option value="2ème année">2ème année</option>
+                                <option value="3ème année">3ème année</option>
+                            </select>
+                        </div>
+                        <button class="btn btn-primary w-100" id="applyFilterBtn">
+                            <i class="fas fa-check me-2"></i>Appliquer
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section des groupes en accordéon -->
+            <h3 class="section-title"><i class="fas fa-users me-2"></i>Liste des Groupes</h3>
+            <div class="card">
+                <div class="card-body p-0">
+                    <div class="accordion" id="groupAccordion">
+                        <!-- Les groupes seront ajoutés ici dynamiquement -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pied de page -->
+        <div class="footer">
+            <div class="container">
+                <p>&copy; 2025 ISTA Ouarzazate - Gestion des Stagiaires</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- SheetJS pour lire les fichiers Excel -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    
+    <script>
+        // Variables globales
+        let stagiairesData = [];
+        let filteredData = [];
+        let anneeEtudeChart, groupeSexeChart;
+        let currentGroupForPrint = '';
+        const { jsPDF } = window.jspdf;
+
+        // Initialisation
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialiser IndexedDB
+            initDB();
+            
+            // Événements
+            document.getElementById('fileInput').addEventListener('change', handleFileSelect);
+            document.getElementById('applyFilterBtn').addEventListener('click', applyFilter);
+            document.getElementById('printChartBtn').addEventListener('click', printChart);
+            
+            // Charger les données depuis IndexedDB
+            loadDataFromDB();
+        });
+
+        // Gérer la sélection de fichier
+        function handleFileSelect(event) {
+            const file = event.target.files[0];
+            if (file) {
+                importData(file);
+            }
+        }
+
+        // Importer les données depuis le fichier Excel
+        function importData(file) {
+            const reader = new FileReader();
+            
+            reader.onload = function(e) {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, { type: 'array' });
+                    
+                    // Supposons que la première feuille contient les données
+                    const firstSheetName = workbook.SheetNames[0];
+                    const worksheet = workbook.Sheets[firstSheetName];
+                    
+                    // Convertir en JSON
+                    const jsonData = XLSX.utils.sheet_to_json(worksheet);
+                    
+                    // Traiter les données
+                    processImportedData(jsonData);
+                    
+                } catch (error) {
+                    console.error('Erreur lors de la lecture du fichier:', error);
+                    alert('Erreur lors de la lecture du fichier. Vérifiez le format.');
+                }
+            };
+            
+            reader.onerror = function() {
+                alert('Erreur lors de la lecture du fichier.');
+            };
+            
+            reader.readAsArrayBuffer(file);
+        }
+
+        // Traiter les données importées - FILTRER SEULEMENT LES STAGIAIRES EN FORMATION (Oui)
+        function processImportedData(data) {
+            // Nettoyer et formater les données - FILTRER SEULEMENT "Oui"
+            stagiairesData = data
+                .filter(item => item['Stagiaire en formation Oui/Non'] === 'Oui')
+                .map(item => {
+                    return {
+                        matricule: item.MatriculeEtudiant || '',
+                        nom: item.Nom || '',
+                        prenom: item.Prenom || '',
+                        sexe: item.Sexe || '',
+                        enFormation: item['Stagiaire en formation Oui/Non'] === 'Oui',
+                        codeDiplome: item.CodeDiplome || '',
+                        dateNaissance: item.DateNaissance || '',
+                        anneeEtude: item.anneeEtude || '',
+                        nomArabe: item.Nom_Arabe || '',
+                        prenomArabe: item.Prenom_arabe || ''
+                    };
+                });
+            
+            // Stocker dans IndexedDB
+            storeDataInDB(stagiairesData);
+            
+            // Mettre à jour l'interface
+            updateUI();
+            
+            alert(`Données importées avec succès! ${stagiairesData.length} stagiaires en formation chargés.`);
+        }
+
+        // Initialiser IndexedDB
+        function initDB() {
+            const request = indexedDB.open('StagiairesDB', 1);
+            
+            request.onerror = function(event) {
+                console.error('Erreur d\'ouverture de la base de données:', event);
+            };
+            
+            request.onsuccess = function(event) {
+                console.log('Base de données ouverte avec succès');
+            };
+            
+            request.onupgradeneeded = function(event) {
+                const db = event.target.result;
+                
+                // Créer l'object store s'il n'existe pas
+                if (!db.objectStoreNames.contains('stagiaires')) {
+                    const objectStore = db.createObjectStore('stagiaires', { keyPath: 'matricule' });
+                    
+                    // Créer des index pour les recherches
+                    objectStore.createIndex('codeDiplome', 'codeDiplome', { unique: false });
+                    objectStore.createIndex('anneeEtude', 'anneeEtude', { unique: false });
+                    objectStore.createIndex('sexe', 'sexe', { unique: false });
+                    objectStore.createIndex('enFormation', 'enFormation', { unique: false });
+                }
+            };
+        }
+
+        // Stocker les données dans IndexedDB
+        function storeDataInDB(data) {
+            const request = indexedDB.open('StagiairesDB', 1);
+            
+            request.onsuccess = function(event) {
+                const db = event.target.result;
+                const transaction = db.transaction(['stagiaires'], 'readwrite');
+                const objectStore = transaction.objectStore('stagiaires');
+                
+                // Vider l'object store existant
+                objectStore.clear();
+                
+                // Ajouter chaque enregistrement
+                data.forEach(stagiaire => {
+                    objectStore.add(stagiaire);
+                });
+                
+                transaction.oncomplete = function() {
+                    console.log('Données stockées avec succès dans IndexedDB');
+                };
+                
+                transaction.onerror = function(event) {
+                    console.error('Erreur lors du stockage des données:', event);
+                };
+            };
+        }
+
+        // Charger les données depuis IndexedDB
+        function loadDataFromDB() {
+            const request = indexedDB.open('StagiairesDB', 1);
+            
+            request.onsuccess = function(event) {
+                const db = event.target.result;
+                const transaction = db.transaction(['stagiaires'], 'readonly');
+                const objectStore = transaction.objectStore('stagiaires');
+                const getAllRequest = objectStore.getAll();
+                
+                getAllRequest.onsuccess = function() {
+                    stagiairesData = getAllRequest.result;
+                    if (stagiairesData.length > 0) {
+                        updateUI();
+                    }
+                };
+            };
+        }
+
+        // Mettre à jour l'interface utilisateur
+        function updateUI() {
+            // Mettre à jour les indicateurs
+            updateIndicators();
+            
+            // Mettre à jour les graphiques
+            updateCharts();
+            
+            // Mettre à jour la liste des groupes
+            updateGroupList();
+            
+            // Appliquer le filtre par défaut
+            applyFilter();
+        }
+
+        // Mettre à jour les indicateurs
+        function updateIndicators() {
+            // Compter les groupes uniques
+            const groupes = [...new Set(stagiairesData.map(s => s.codeDiplome))];
+            document.getElementById('groupCount').textContent = groupes.length;
+            
+            // Compter les stagiaires en formation (tous sont en formation maintenant)
+            document.getElementById('stagiaireCount').textContent = stagiairesData.length;
+            
+            // Compter les filles et garçons
+            const filles = stagiairesData.filter(s => s.sexe === 'F');
+            const garcons = stagiairesData.filter(s => s.sexe === 'H');
+            document.getElementById('femaleCount').textContent = filles.length;
+            document.getElementById('maleCount').textContent = garcons.length;
+        }
+
+        // Mettre à jour les graphiques
+        function updateCharts() {
+            updateAnneeEtudeChart();
+            updateGroupeSexeChart();
+        }
+
+        // Plugin Chart.js pour afficher les valeurs sur les barres
+        const barValuePlugin = {
+            id: 'barValuePlugin',
+            afterDatasetsDraw(chart, args, options) {
+                const { ctx, data, scales: { x, y } } = chart;
+                
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'bottom';
+                ctx.font = 'bold 12px Arial';
+                ctx.fillStyle = '#333';
+                
+                chart.data.datasets.forEach((dataset, datasetIndex) => {
+                    chart.getDatasetMeta(datasetIndex).data.forEach((bar, index) => {
+                        const value = dataset.data[index];
+                        if (value > 0) {
+                            ctx.fillText(value, bar.x, bar.y - 5);
+                        }
+                    });
+                });
+            }
+        };
+
+        // Mettre à jour le graphique par année d'étude
+        function updateAnneeEtudeChart() {
+            const ctx = document.getElementById('anneeEtudeChart').getContext('2d');
+            
+            // Compter les stagiaires par année d'étude
+            const annees = ['1ère année', '2ème année', '3ème année'];
+            const counts = annees.map(annee => 
+                stagiairesData.filter(s => s.anneeEtude === annee).length
+            );
+            
+            // Détruire le graphique existant s'il y en a un
+            if (anneeEtudeChart) {
+                anneeEtudeChart.destroy();
+            }
+            
+            // Créer le nouveau graphique
+            anneeEtudeChart = new Chart(ctx, {
+                type: 'bar',
+                plugins: [barValuePlugin],
+                data: {
+                    labels: annees,
+                    datasets: [{
+                        label: 'Nombre de stagiaires',
+                        data: counts,
+                        backgroundColor: [
+                            'rgba(54, 162, 235, 0.7)',
+                            'rgba(75, 192, 192, 0.7)',
+                            'rgba(153, 102, 255, 0.7)'
+                        ],
+                        borderColor: [
+                            'rgba(54, 162, 235, 1)',
+                            'rgba(75, 192, 192, 1)',
+                            'rgba(153, 102, 255, 1)'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                stepSize: 1
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        title: {
+                            display: true,
+                            text: 'Répartition par année d\'étude'
+                        }
+                    }
+                }
+            });
+        }
+
+        // Mettre à jour le graphique par groupe et sexe
+        function updateGroupeSexeChart() {
+            const ctx = document.getElementById('groupeSexeChart').getContext('2d');
+            
+            // Obtenir tous les groupes uniques
+            const groupes = [...new Set(stagiairesData.map(s => s.codeDiplome))];
+            
+            // Préparer les données pour le graphique
+            const datasets = [
+                {
+                    label: 'Filles',
+                    data: groupes.map(groupe => 
+                        stagiairesData.filter(s => s.codeDiplome === groupe && s.sexe === 'F').length
+                    ),
+                    backgroundColor: 'rgba(255, 99, 132, 0.7)'
+                },
+                {
+                    label: 'Garçons',
+                    data: groupes.map(groupe => 
+                        stagiairesData.filter(s => s.codeDiplome === groupe && s.sexe === 'H').length
+                    ),
+                    backgroundColor: 'rgba(54, 162, 235, 0.7)'
+                }
+            ];
+            
+            // Détruire le graphique existant s'il y en a un
+            if (groupeSexeChart) {
+                groupeSexeChart.destroy();
+            }
+            
+            // Créer le nouveau graphique
+            groupeSexeChart = new Chart(ctx, {
+                type: 'bar',
+                plugins: [barValuePlugin],
+                data: {
+                    labels: groupes,
+                    datasets: datasets
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: {
+                            stacked: true
+                        },
+                        y: {
+                            stacked: true,
+                            beginAtZero: true,
+                            ticks: {
+                                stepSize: 1
+                            }
+                        }
+                    },
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Répartition par groupe et sexe'
+                        }
+                    }
+                }
+            });
+        }
+
+        // Mettre à jour la liste des groupes en accordéon
+        function updateGroupList() {
+            const groupAccordion = document.getElementById('groupAccordion');
+            groupAccordion.innerHTML = '';
+            
+            // Obtenir tous les groupes uniques
+            const groupes = [...new Set(stagiairesData.map(s => s.codeDiplome))];
+            
+            groupes.forEach((groupe, index) => {
+                const stagiairesDuGroupe = stagiairesData.filter(s => s.codeDiplome === groupe);
+                const count = stagiairesDuGroupe.length;
+                const filles = stagiairesDuGroupe.filter(s => s.sexe === 'F').length;
+                const garcons = stagiairesDuGroupe.filter(s => s.sexe === 'H').length;
+                const anneeEtude = stagiairesDuGroupe[0]?.anneeEtude || '';
+                
+                const accordionItem = document.createElement('div');
+                accordionItem.className = 'accordion-item';
+                accordionItem.innerHTML = `
+                    <h2 class="accordion-header" id="heading-${index}">
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapse-${index}" aria-expanded="false" aria-controls="collapse-${index}">
+                            <i class="fas fa-users me-2"></i>${groupe} - ${anneeEtude} (${count} stagiaires)
+                        </button>
+                    </h2>
+                    <div id="collapse-${index}" class="accordion-collapse collapse" aria-labelledby="heading-${index}" data-bs-parent="#groupAccordion">
+                        <div class="accordion-body">
+                            <div class="group-indicators">
+                                <div class="group-indicator">
+                                    <i class="fas fa-user-graduate text-success"></i>
+                                    <span class="value">${count}</span>
+                                    <span class="label">Total</span>
+                                </div>
+                                <div class="group-indicator">
+                                    <i class="fas fa-female text-info"></i>
+                                    <span class="value">${filles}</span>
+                                    <span class="label">Filles</span>
+                                </div>
+                                <div class="group-indicator">
+                                    <i class="fas fa-male text-warning"></i>
+                                    <span class="value">${garcons}</span>
+                                    <span class="label">Garçons</span>
+                                </div>
+                            </div>
+                            
+                            <div class="table-responsive">
+                                <table class="group-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Matricule</th>
+                                            <th>Nom</th>
+                                            <th>Prénom</th>
+                                            <th>Sexe</th>
+                                            <th>Année</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        ${getStagiairesTableRows(stagiairesDuGroupe)}
+                                    </tbody>
+                                </table>
+                            </div>
+                            
+                            <div class="action-buttons">
+                                <button class="btn btn-primary print-group-pdf" data-group="${groupe}">
+                                    <i class="fas fa-print me-2"></i>Imprimer en PDF
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                groupAccordion.appendChild(accordionItem);
+            });
+            
+            // Ajouter les événements pour les boutons d'impression
+            document.querySelectorAll('.print-group-pdf').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const groupe = this.getAttribute('data-group');
+                    printGroupList(groupe);
+                });
+            });
+        }
+
+        // Générer les lignes du tableau pour un groupe
+        function getStagiairesTableRows(stagiairesDuGroupe) {
+            // Trier les stagiaires par nom puis prénom
+            const sortedStagiaires = stagiairesDuGroupe.sort((a, b) => {
+                if (a.nom < b.nom) return -1;
+                if (a.nom > b.nom) return 1;
+                if (a.prenom < b.prenom) return -1;
+                if (a.prenom > b.prenom) return 1;
+                return 0;
+            });
+            
+            return sortedStagiaires.map(stagiaire => `
+                <tr>
+                    <td>${stagiaire.matricule}</td>
+                    <td>${stagiaire.nom}</td>
+                    <td>${stagiaire.prenom}</td>
+                    <td>${stagiaire.sexe === 'F' ? '<i class="fas fa-female text-info"></i> F' : '<i class="fas fa-male text-warning"></i> H'}</td>
+                    <td>${stagiaire.anneeEtude}</td>
+                </tr>
+            `).join('');
+        }
+
+        // Appliquer le filtre
+        function applyFilter() {
+            const anneeFilter = document.getElementById('anneeFilter').value;
+            
+            if (anneeFilter === 'all') {
+                filteredData = [...stagiairesData];
+            } else {
+                filteredData = stagiairesData.filter(s => s.anneeEtude === anneeFilter);
+            }
+            
+            // Mettre à jour les indicateurs avec les données filtrées
+            updateIndicatorsWithFilteredData();
+        }
+
+        // Mettre à jour les indicateurs avec les données filtrées
+        function updateIndicatorsWithFilteredData() {
+            // Compter les groupes uniques
+            const groupes = [...new Set(filteredData.map(s => s.codeDiplome))];
+            document.getElementById('groupCount').textContent = groupes.length;
+            
+            // Compter les stagiaires en formation
+            document.getElementById('stagiaireCount').textContent = filteredData.length;
+            
+            // Compter les filles et garçons
+            const filles = filteredData.filter(s => s.sexe === 'F');
+            const garcons = filteredData.filter(s => s.sexe === 'H');
+            document.getElementById('femaleCount').textContent = filles.length;
+            document.getElementById('maleCount').textContent = garcons.length;
+        }
+
+        // Imprimer le graphique en PDF
+        function printChart() {
+            const chartCanvas = document.getElementById('groupeSexeChart');
+            
+            html2canvas(chartCanvas).then(canvas => {
+                const imgData = canvas.toDataURL('image/png');
+                const pdf = new jsPDF();
+                const imgProps = pdf.getImageProperties(imgData);
+                const pdfWidth = pdf.internal.pageSize.getWidth();
+                const pdfHeight = (imgProps.height * pdfWidth) / imgProps.width;
+                
+                pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
+                pdf.save('graphique_stagiaires.pdf');
+            });
+        }
+
+        // Imprimer la liste d'un groupe spécifique
+        function printGroupList(groupe) {
+            const stagiairesDuGroupe = stagiairesData
+                .filter(s => s.codeDiplome === groupe)
+                .sort((a, b) => {
+                    if (a.nom < b.nom) return -1;
+                    if (a.nom > b.nom) return 1;
+                    if (a.prenom < b.prenom) return -1;
+                    if (a.prenom > b.prenom) return 1;
+                    return 0;
+                });
+            
+            const anneeEtude = stagiairesDuGroupe[0]?.anneeEtude || '';
+            const count = stagiairesDuGroupe.length;
+            const filles = stagiairesDuGroupe.filter(s => s.sexe === 'F').length;
+            const garcons = stagiairesDuGroupe.filter(s => s.sexe === 'H').length;
+            
+            const pdf = new jsPDF();
+            let yPosition = 20;
+            
+            // En-tête du document
+            pdf.setFontSize(16);
+            pdf.setFont(undefined, 'bold');
+            pdf.text('ISTA OUARZAZATE', 105, yPosition, { align: 'center' });
+            yPosition += 10;
+            
+            pdf.setFontSize(14);
+            pdf.text('Liste des Stagiaires', 105, yPosition, { align: 'center' });
+            yPosition += 15;
+            
+            // Informations du groupe
+            pdf.setFontSize(12);
+            pdf.setFont(undefined, 'normal');
+            pdf.text(`Année de formation: 2025-2026`, 20, yPosition);
+            yPosition += 7;
+            pdf.text(`Groupe (CodeDiplome): ${groupe}`, 20, yPosition);
+            yPosition += 7;
+            pdf.text(`Année de Formation: ${anneeEtude}`, 20, yPosition);
+            yPosition += 7;
+            pdf.text(`Nombre total des stagiaires: ${count}`, 20, yPosition);
+            yPosition += 7;
+            pdf.text(`Filles: ${filles} | Garçons: ${garcons}`, 20, yPosition);
+            yPosition += 15;
+            
+            // En-tête du tableau
+            pdf.setFont(undefined, 'bold');
+            pdf.text('Matricule', 20, yPosition);
+            pdf.text('Nom', 50, yPosition);
+            pdf.text('Prénom', 90, yPosition);
+            pdf.text('Sexe', 130, yPosition);
+            pdf.text('Année', 160, yPosition);
+            yPosition += 7;
+            
+            // Ligne de séparation
+            pdf.line(20, yPosition, 190, yPosition);
+            yPosition += 10;
+            
+            // Données des stagiaires
+            pdf.setFont(undefined, 'normal');
+            pdf.setFontSize(10);
+            
+            stagiairesDuGroupe.forEach((stagiaire, index) => {
+                // Vérifier si on dépasse la page
+                if (yPosition > 270) {
+                    pdf.addPage();
+                    yPosition = 20;
+                    
+                    // Répéter l'en-tête sur la nouvelle page
+                    pdf.setFontSize(12);
+                    pdf.setFont(undefined, 'bold');
+                    pdf.text('Matricule', 20, yPosition);
+                    pdf.text('Nom', 50, yPosition);
+                    pdf.text('Prénom', 90, yPosition);
+                    pdf.text('Sexe', 130, yPosition);
+                    pdf.text('Année', 160, yPosition);
+                    yPosition += 7;
+                    pdf.line(20, yPosition, 190, yPosition);
+                    yPosition += 10;
+                    pdf.setFont(undefined, 'normal');
+                    pdf.setFontSize(10);
+                }
+                
+                pdf.text(stagiaire.matricule.toString(), 20, yPosition);
+                pdf.text(stagiaire.nom, 50, yPosition);
+                pdf.text(stagiaire.prenom, 90, yPosition);
+                pdf.text(stagiaire.sexe, 130, yPosition);
+                pdf.text(stagiaire.anneeEtude, 160, yPosition);
+                yPosition += 7;
+            });
+            
+            pdf.save(`liste_stagiaires_${groupe}.pdf`);
+        }
+    </script>
+</body>
+</html>

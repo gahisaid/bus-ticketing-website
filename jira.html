@@ -1,0 +1,1068 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Méthode SCRUM avec JIRA Software</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        .navbar-brand {
+            font-weight: bold;
+        }
+        .jumbotron {
+            background: linear-gradient(135deg, #0052CC 0%, #0747A6 100%);
+            color: white;
+            padding: 4rem 2rem;
+            margin-bottom: 2rem;
+            border-radius: 0;
+        }
+        .card {
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            margin-bottom: 1.5rem;
+            transition: transform 0.3s;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        .icon-container {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            margin-bottom: 1rem;
+        }
+        .step-number {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: #0052CC;
+            color: white;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+        .nav-pills .nav-link.active {
+            background-color: #0052CC;
+        }
+        .nav-pills .nav-link {
+            color: #0052CC;
+        }
+        .section-title {
+            border-left: 5px solid #0052CC;
+            padding-left: 15px;
+            margin: 2rem 0 1.5rem 0;
+        }
+        footer {
+            background-color: #f8f9fa;
+            padding: 2rem 0;
+            margin-top: 3rem;
+        }
+        
+        /* Styles pour le QCM */
+        .qcm-section {
+            background-color: #f8f9fa;
+            padding: 3rem 0;
+        }
+        .question-card {
+            border-left: 5px solid #0052CC;
+        }
+        .option-label {
+            cursor: pointer;
+            padding: 10px 15px;
+            border-radius: 5px;
+            transition: background-color 0.2s;
+            border: 1px solid #dee2e6;
+            margin-bottom: 8px;
+        }
+        .option-label:hover {
+            background-color: #e9ecef;
+        }
+        .option-input:checked + .option-label {
+            background-color: #d1ecf1;
+            border: 1px solid #bee5eb;
+        }
+        .correct-answer {
+            background-color: #d4edda !important;
+            border: 1px solid #c3e6cb !important;
+        }
+        .incorrect-answer {
+            background-color: #f8d7da !important;
+            border: 1px solid #f5c6cb !important;
+        }
+        .progress {
+            height: 10px;
+        }
+        .qcm-results {
+            display: none;
+        }
+        .qcm-success {
+            color: #28a745;
+        }
+        .qcm-warning {
+            color: #ffc107;
+        }
+        .qcm-danger {
+            color: #dc3545;
+        }
+        .result-item {
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 10px;
+        }
+        .correct-result {
+            background-color: #d4edda;
+            border-left: 5px solid #28a745;
+        }
+        .incorrect-result {
+            background-color: #f8d7da;
+            border-left: 5px solid #dc3545;
+        }
+        .result-question {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        .result-answer {
+            margin-bottom: 5px;
+        }
+        .correct-indicator {
+            color: #28a745;
+            font-weight: bold;
+        }
+        .incorrect-indicator {
+            color: #dc3545;
+            font-weight: bold;
+        }
+        .answer-explanation {
+            font-style: italic;
+            color: #6c757d;
+            margin-top: 5px;
+        }
+        .objective-card {
+            border-left: 4px solid #0052CC;
+        }
+        .summary-image {
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            margin-bottom: 1rem;
+        }
+        .concept-img {
+            max-height: 200px;
+            object-fit: cover;
+        }
+        .qcm-option {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 10px;
+        }
+        .option-letter {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background-color: #e9ecef;
+            font-weight: bold;
+            margin-right: 10px;
+            flex-shrink: 0;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-light bg-light sticky-top">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <i class="bi bi-kanban"></i> SCRUM avec JIRA
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="#objectifs">Objectifs</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#resume">Résumé</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#introduction">Introduction</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#configuration">Configuration</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#versions">Versions</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#epics">Epics</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#user-stories">User Stories</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#sprints">Sprints</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#github">Intégration GitHub</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#qcm">Testez vos connaissances</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- En-tête -->
+    <div class="jumbotron">
+        <div class="container">
+            <h1 class="display-4">Méthode SCRUM avec JIRA Software</h1>
+            <p class="lead">Guide pratique pour gérer un projet Agile avec JIRA, basé sur le projet de plateforme de vente de tickets pour la Coupe d'Afrique</p>
+            <hr class="my-4">
+            <p>Apprenez à configurer, planifier et exécuter un projet SCRUM complet avec JIRA Software</p>
+        </div>
+    </div>
+
+    <!-- Objectifs pédagogiques -->
+    <section id="objectifs" class="py-4 bg-light">
+        <div class="container">
+            <h2 class="section-title text-center mb-4">Objectifs Pédagogiques</h2>
+            
+            <div class="row mb-4">
+                <div class="col-md-6">
+                    <div class="card objective-card h-100">
+                        <div class="card-header bg-primary text-white">
+                            <h5 class="mb-0"><i class="bi bi-bullseye"></i> Objectifs Opérationnels</h5>
+                        </div>
+                        <div class="card-body">
+                            <ol>
+                                <li>Maîtriser l'utilisation de JIRA Software pour la gestion de projet Agile</li>
+                                <li>Comprendre le cycle de vie complet d'un projet de développement</li>
+                                <li>Savoir implémenter une intégration JIRA-GitHub</li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card objective-card h-100">
+                        <div class="card-header bg-success text-white">
+                            <h5 class="mb-0"><i class="bi bi-check-circle"></i> Objectifs Intermédiaires</h5>
+                        </div>
+                        <div class="card-body">
+                            <ul>
+                                <li>Configurer un projet JIRA from scratch</li>
+                                <li>Créer et organiser un backlog produit</li>
+                                <li>Planifier et exécuter des sprints</li>
+                                <li>Utiliser les epics, user stories et tâches</li>
+                                <li>Mettre en place l'intégration continue avec GitHub</li>
+                                <li>Analyser les métriques et rapports JIRA</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Résumé SCRUM et JIRA -->
+    <section id="resume" class="py-5">
+        <div class="container">
+            <h2 class="section-title text-center mb-4">Résumé SCRUM & JIRA</h2>
+            
+            <div class="row">
+                <div class="col-lg-6 mb-4">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <div class="icon-container bg-primary">
+                                <i class="bi bi-lightning-charge text-white fs-4"></i>
+                            </div>
+                            <h4 class="card-title">Qu'est-ce que SCRUM?</h4>
+                            <img src="https://images.unsplash.com/photo-1611224923853-80b023f02d71?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80" 
+                                 alt="Méthodologie Agile SCRUM" class="img-fluid summary-image concept-img">
+                            <p class="card-text"><strong>SCRUM</strong> est un cadre de travail Agile pour le développement de produits complexes, caractérisé par:</p>
+                            <ul>
+                                <li><strong>Itérations courtes (Sprints)</strong> de 2-4 semaines</li>
+                                <li><strong>Rôles définis</strong>: Product Owner, Scrum Master, Équipe de développement</li>
+                                <li><strong>Événements cadencés</strong>: Sprint Planning, Daily Stand-up, Sprint Review, Retrospective</li>
+                                <li><strong>Artéfacts transparents</strong>: Product Backlog, Sprint Backlog, Incrément</li>
+                                <li><strong>Piliers fondamentaux</strong>: Transparence, Inspection, Adaptation</li>
+                            </ul>
+                            <p class="fst-italic">"SCRUM permet de livrer de la valeur rapidement et de s'adapter aux changements de besoins."</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-lg-6 mb-4">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <div class="icon-container bg-success">
+                                <i class="bi bi-tools text-white fs-4"></i>
+                            </div>
+                            <h4 class="card-title">Pourquoi utiliser JIRA?</h4>
+                            <img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80" 
+                                 alt="Tableau de bord JIRA" class="img-fluid summary-image concept-img">
+                            <p class="card-text"><strong>JIRA Software</strong> est l'outil de gestion de projet Agile le plus populaire, offrant:</p>
+                            <ul>
+                                <li><strong>Support natif de SCRUM</strong> et autres méthodologies Agile</li>
+                                <li><strong>Backlog produit organisé</strong> avec Epics, User Stories et tâches</li>
+                                <li><strong>Tableaux Kanban</strong> pour visualiser le flux de travail</li>
+                                <li><strong>Planification de sprints</strong> et suivi en temps réel</li>
+                                <li><strong>Rapports et métriques</strong> intégrés (Burndown, Velocity, etc.)</li>
+                                <li><strong>Écosystème d'intégrations</strong> riche (GitHub, Confluence, Slack, etc.)</li>
+                            </ul>
+                            <p class="fst-italic">"JIRA centralise toute l'information du projet et automatise le suivi SCRUM."</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Cycle SCRUM -->
+            <div class="row mt-4">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header bg-info text-white">
+                            <h4 class="mb-0"><i class="bi bi-arrow-repeat"></i> Le Cycle SCRUM</h4>
+                        </div>
+                        <div class="card-body">
+                            <div class="row text-center">
+                                <div class="col-md-3 mb-3">
+                                    <img src="https://images.unsplash.com/photo-1543286386-713bdd548da4?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&q=80" 
+                                         alt="Sprint Planning" class="img-fluid rounded mb-2 concept-img">
+                                    <h5>Sprint Planning</h5>
+                                    <p>L'équipe planifie le travail du sprint</p>
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <img src="https://images.unsplash.com/photo-1573164713714-d95e436ab8d6?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&q=80" 
+                                         alt="Daily Stand-up" class="img-fluid rounded mb-2 concept-img">
+                                    <h5>Daily Stand-up</h5>
+                                    <p>Syncronisation quotidienne de 15min</p>
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <img src="https://images.unsplash.com/photo-1552664730-d307ca884978?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&q=80" 
+                                         alt="Sprint Review" class="img-fluid rounded mb-2 concept-img">
+                                    <h5>Sprint Review</h5>
+                                    <p>Présentation de l'incrément aux stakeholders</p>
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <img src="https://images.unsplash.com/photo-1582213782179-e0d53f98f2ca?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&q=80" 
+                                         alt="Retrospective" class="img-fluid rounded mb-2 concept-img">
+                                    <h5>Retrospective</h5>
+                                    <p>Amélioration continue du processus</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contenu principal -->
+    <div class="container">
+        <!-- Introduction -->
+        <section id="introduction" class="mb-5">
+            <h2 class="section-title">Introduction à SCRUM et JIRA</h2>
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <div class="icon-container bg-primary">
+                                <i class="bi bi-lightning-charge text-white fs-4"></i>
+                            </div>
+                            <h5 class="card-title">Les Piliers de SCRUM</h5>
+                            <img src="https://images.unsplash.com/photo-1542744173-8e7e53415bb0?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80" 
+                                 alt="Piliers SCRUM" class="img-fluid summary-image mb-3">
+                            <p class="card-text">SCRUM repose sur trois piliers fondamentaux qui assurent son efficacité:</p>
+                            <ul>
+                                <li><strong>Transparence</strong>: Tous les aspects du processus sont visibles par toutes les personnes responsables des résultats</li>
+                                <li><strong>Inspection</strong>: Les artéfacts SCRUM et la progression vers les objectifs sont inspectés fréquemment</li>
+                                <li><strong>Adaptation</strong>: Des ajustements sont apportés si l'inspection révèle que le produit ou le processus s'écarte des objectifs</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <div class="icon-container bg-success">
+                                <i class="bi bi-tools text-white fs-4"></i>
+                            </div>
+                            <h5 class="card-title">JIRA pour SCRUM</h5>
+                            <img src="https://images.unsplash.com/photo-1552664730-d307ca884978?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80" 
+                                 alt="Tableau JIRA" class="img-fluid summary-image mb-3">
+                            <p class="card-text">JIRA Software fournit des fonctionnalités spécifiques pour supporter SCRUM:</p>
+                            <ul>
+                                <li><strong>Backlog produit organisé</strong> avec prioritisation et estimation</li>
+                                <li><strong>Planification et suivi des sprints</strong> avec capacité d'équipe</li>
+                                <li><strong>Tableaux Kanban</strong> pour visualiser le flux de travail en temps réel</li>
+                                <li><strong>Rapports SCRUM intégrés</strong>: Burndown, Velocity, Cumulative Flow</li>
+                                <li><strong>Gestion des capacités</strong> et planification de release</li>
+                                <li><strong>Intégrations riches</strong> avec l'écosystème de développement</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Configuration du projet -->
+        <section id="configuration" class="mb-5">
+            <h2 class="section-title">Configuration du projet JIRA</h2>
+            <div class="row">
+                <div class="col-lg-4 col-md-6">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <span class="step-number">1</span>
+                            <h5 class="card-title">Créer un nouveau projet</h5>
+                            <img src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80" 
+                                 alt="Création projet" class="img-fluid summary-image mb-3">
+                            <p class="card-text">Dans JIRA, allez dans "Projets" > "Créer un projet". Sélectionnez le modèle "SCRUM" et nommez votre projet.</p>
+                            <p><strong>Exemple:</strong> "Plateforme Vente Tickets Coupe d'Afrique"</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-md-6">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <span class="step-number">2</span>
+                            <h5 class="card-title">Configurer l'équipe</h5>
+                            <img src="https://images.unsplash.com/photo-1573164713714-d95e436ab8d6?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80" 
+                                 alt="Équipe SCRUM" class="img-fluid summary-image mb-3">
+                            <p class="card-text">Ajoutez les membres de l'équipe avec leurs rôles respectifs : Product Owner, Scrum Master, Développeurs, Testeurs.</p>
+                            <p><strong>Notre équipe:</strong> 6 personnes (PO, SM, 2 Full-Stack, 1 Frontend, 1 Backend, 1 QA)</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-md-6">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <span class="step-number">3</span>
+                            <h5 class="card-title">Personnaliser les workflows</h5>
+                            <img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80" 
+                                 alt="Workflow JIRA" class="img-fluid summary-image mb-3">
+                            <p class="card-text">Adaptez les statuts des tickets selon votre processus : À faire, En cours, En revue, Terminé, etc.</p>
+                            <p><strong>Conseil:</strong> Gardez le workflow simple pour faciliter la compréhension de tous.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Versions -->
+        <section id="versions" class="mb-5">
+            <h2 class="section-title">Création des Versions</h2>
+            <p class="mb-4">Les versions représentent les livrables planifiés de votre produit. Elles aident à organiser le travail et à communiquer la roadmap.</p>
+            
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="card h-100">
+                        <div class="card-body text-center">
+                            <div class="icon-container bg-info">
+                                <i class="bi bi-1-circle text-white fs-4"></i>
+                            </div>
+                            <h5 class="card-title">Version 1.0</h5>
+                            <p class="card-text">Fonctionnalités de base de vente (MVP)</p>
+                            <small class="text-muted">Livraison initiale avec les fonctionnalités essentielles</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card h-100">
+                        <div class="card-body text-center">
+                            <div class="icon-container bg-info">
+                                <i class="bi bi-1-circle-fill text-white fs-4"></i>
+                            </div>
+                            <h5 class="card-title">Version 1.1</h5>
+                            <p class="card-text">Améliorations utilisateur et paiement</p>
+                            <small class="text-muted">Optimisations basées sur les retours utilisateurs</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card h-100">
+                        <div class="card-body text-center">
+                            <div class="icon-container bg-info">
+                                <i class="bi bi-2-circle text-white fs-4"></i>
+                            </div>
+                            <h5 class="card-title">Version 1.2</h5>
+                            <p class="card-text">Fonctionnalités avancées et optimisation</p>
+                            <small class="text-muted">Ajout de fonctionnalités supplémentaires</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card h-100">
+                        <div class="card-body text-center">
+                            <div class="icon-container bg-warning">
+                                <i class="bi bi-2-circle-fill text-white fs-4"></i>
+                            </div>
+                            <h5 class="card-title">Version 2.0</h5>
+                            <p class="card-text">Fonctionnalités sociales et mobiles</p>
+                            <small class="text-muted">Application mobile et fonctionnalités sociales</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-4">
+                <h5>Comment créer une version dans JIRA:</h5>
+                <ol>
+                    <li>Allez dans votre projet JIRA</li>
+                    <li>Cliquez sur "Releases" dans le menu de gauche</li>
+                    <li>Cliquez sur "Créer une version"</li>
+                    <li>Renseignez le nom, la date de livraison et la description</li>
+                    <li>Associez les issues appropriées à cette version</li>
+                </ol>
+            </div>
+        </section>
+
+        <!-- Le reste du contenu reste inchangé -->
+        <!-- ... (Epics, User Stories, Sprints, Intégration GitHub) ... -->
+
+    </div>
+
+    <!-- Section QCM -->
+    <section id="qcm" class="qcm-section">
+        <div class="container">
+            <h2 class="section-title text-center">Testez vos connaissances</h2>
+            <p class="text-center mb-4">Répondez à ces 15 questions pour évaluer votre compréhension de SCRUM et JIRA</p>
+            
+            <div class="row justify-content-center">
+                <div class="col-lg-10">
+                    <div class="card">
+                        <div class="card-header bg-primary text-white">
+                            <h4 class="mb-0">Questionnaire à Choix Multiple</h4>
+                        </div>
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <div>
+                                    <span id="current-question">1</span>/<span id="total-questions">15</span>
+                                </div>
+                                <div class="progress" style="width: 70%;">
+                                    <div id="progress-bar" class="progress-bar" role="progressbar" style="width: 6.66%;" aria-valuenow="6.66" aria-valuemin="0" aria-valuemax="100"></div>
+                                </div>
+                                <button id="prev-btn" class="btn btn-outline-primary btn-sm" disabled>
+                                    <i class="bi bi-chevron-left"></i> Précédent
+                                </button>
+                                <button id="next-btn" class="btn btn-primary btn-sm">
+                                    Suivant <i class="bi bi-chevron-right"></i>
+                                </button>
+                            </div>
+                            
+                            <div id="qcm-container">
+                                <!-- Les questions seront chargées ici par JavaScript -->
+                            </div>
+                            
+                            <div class="text-center mt-4">
+                                <button id="submit-btn" class="btn btn-success btn-lg" style="display: none;">
+                                    <i class="bi bi-check-circle"></i> Voir mes résultats
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div id="qcm-results" class="qcm-results card mt-4">
+                        <div class="card-header bg-success text-white">
+                            <h4 class="mb-0">Résultats du QCM</h4>
+                        </div>
+                        <div class="card-body">
+                            <div class="text-center mb-4">
+                                <h3 id="score-text" class="mb-3">Score: <span id="score">0</span>/15</h3>
+                                <div id="score-message" class="alert mb-4">
+                                    <!-- Message basé sur le score -->
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="card">
+                                            <div class="card-body">
+                                                <h5>Bonnes réponses: <span id="correct-answers" class="qcm-success">0</span></h5>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="card">
+                                            <div class="card-body">
+                                                <h5>Mauvaises réponses: <span id="incorrect-answers" class="qcm-danger">0</span></h5>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="row mt-4">
+                                <div class="col-md-6">
+                                    <h4 class="mb-3"><i class="bi bi-check-circle qcm-success"></i> Réponses correctes</h4>
+                                    <div id="correct-answers-list">
+                                        <!-- Liste des réponses correctes -->
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <h4 class="mb-3"><i class="bi bi-x-circle qcm-danger"></i> Réponses incorrectes</h4>
+                                    <div id="incorrect-answers-list">
+                                        <!-- Liste des réponses incorrectes -->
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="text-center mt-4">
+                                <button id="restart-btn" class="btn btn-primary">
+                                    <i class="bi bi-arrow-repeat"></i> Recommencer le QCM
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6">
+                    <h5>Méthode SCRUM avec JIRA Software</h5>
+                    <p>Guide basé sur le projet de plateforme de vente de tickets pour la Coupe d'Afrique</p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <p>Formateur: Said GAHI</p>
+                    <p>ISTA OUARZAZATE - Module 202: Approche Agile</p>
+                    <p>Année: 2025-2026</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Questions pour le QCM - VERSION COMPLÈTE
+        const questions = [
+            {
+                question: "Quel est le rôle principal du Product Owner dans une équipe SCRUM?",
+                options: [
+                    "Gérer l'équipe de développement",
+                    "Représenter les intérêts des stakeholders et définir le backlog produit",
+                    "Faciliter les réunions SCRUM",
+                    "Développer les fonctionnalités du produit"
+                ],
+                correctAnswer: 1,
+                explanation: "Le Product Owner représente les parties prenantes et est responsable de maximiser la valeur du produit en gérant le backlog produit."
+            },
+            {
+                question: "Quelle est la durée typique d'un sprint en SCRUM?",
+                options: [
+                    "1 semaine",
+                    "2 à 4 semaines",
+                    "1 à 3 mois",
+                    "Variable selon la complexité"
+                ],
+                correctAnswer: 1,
+                explanation: "Un sprint dure généralement de 2 à 4 semaines, ce qui permet de maintenir un rythme de développement régulier tout en restant adaptable."
+            },
+            {
+                question: "Quel type d'issue dans JIRA représente une grande fonctionnalité regroupant plusieurs User Stories?",
+                options: [
+                    "Task",
+                    "Bug",
+                    "Epic",
+                    "Sub-task"
+                ],
+                correctAnswer: 2,
+                explanation: "Une Epic est un grand travail qui peut être divisé en plusieurs User Stories ou tâches plus petites."
+            },
+            {
+                question: "Quelle est la formule standard pour rédiger une User Story?",
+                options: [
+                    "En tant que [développeur], je code [fonctionnalité] pour [raison technique]",
+                    "En tant que [type d'utilisateur], je veux [action] afin de [bénéfice]",
+                    "Le système doit [fonctionnalité] quand [condition]",
+                    "En tant que [administrateur], je configure [paramètre] pour [objectif]"
+                ],
+                correctAnswer: 1,
+                explanation: "La formule standard 'En tant que [type d'utilisateur], je veux [action] afin de [bénéfice]' permet de centrer le développement sur les besoins utilisateur."
+            },
+            {
+                question: "Quelle réunion SCRUM a lieu quotidiennement?",
+                options: [
+                    "Sprint Planning",
+                    "Sprint Review",
+                    "Daily Stand-up",
+                    "Sprint Retrospective"
+                ],
+                correctAnswer: 2,
+                explanation: "Le Daily Stand-up est une réunion quotidienne de 15 minutes maximum où l'équipe synchronise son travail."
+            },
+            {
+                question: "Dans JIRA, quel champ est utilisé pour estimer la complexité d'une User Story?",
+                options: [
+                    "Priority",
+                    "Story Points",
+                    "Time Tracking",
+                    "Labels"
+                ],
+                correctAnswer: 1,
+                explanation: "Les Story Points sont une unité de mesure relative utilisée pour estimer la complexité d'une User Story."
+            },
+            {
+                question: "Quel est l'avantage principal de l'intégration JIRA-GitHub?",
+                options: [
+                    "Automatisation des déploiements",
+                    "Traçabilité entre le code et les issues",
+                    "Génération automatique de documentation",
+                    "Surveillance des performances"
+                ],
+                correctAnswer: 1,
+                explanation: "L'intégration JIRA-GitHub permet de lier automatiquement les commits, branches et pull requests aux issues JIRA, offrant une traçabilité complète."
+            },
+            {
+                question: "Quelle séquence décrit correctement le cycle de vie d'un sprint?",
+                options: [
+                    "Planning → Daily Stand-up → Review → Retrospective",
+                    "Review → Planning → Daily Stand-up → Retrospective",
+                    "Retrospective → Planning → Daily Stand-up → Review",
+                    "Daily Stand-up → Planning → Review → Retrospective"
+                ],
+                correctAnswer: 0,
+                explanation: "Un sprint commence par le Planning, se poursuit avec les Daily Stand-ups, se termine par la Review et se clôture par la Retrospective."
+            },
+            {
+                question: "Dans JIRA, comment associer une User Story à une Epic?",
+                options: [
+                    "En utilisant le champ 'Component'",
+                    "En utilisant le champ 'Epic Link'",
+                    "En utilisant des labels",
+                    "En créant une relation parent-enfant"
+                ],
+                correctAnswer: 1,
+                explanation: "Le champ 'Epic Link' permet d'associer une User Story à une Epic dans JIRA."
+            },
+            {
+                question: "Quelle est la principale différence entre un Bug et une User Story dans JIRA?",
+                options: [
+                    "Les Bugs ont une priorité plus élevée",
+                    "Les User Stories rapportent des fonctionnalités, les Bugs des problèmes",
+                    "Seuls les testeurs peuvent créer des Bugs",
+                    "Les Bugs n'ont pas de critères d'acceptation"
+                ],
+                correctAnswer: 1,
+                explanation: "Les User Stories décrivent de nouvelles fonctionnalités à développer, tandis que les Bugs décrivent des problèmes dans le produit existant."
+            },
+            {
+                question: "Quelle est la bonne pratique pour nommer une branche Git intégrée avec JIRA?",
+                options: [
+                    "feature/description-courte",
+                    "type/issue-key/description-courte",
+                    "issue-key/type/description",
+                    "description-courte/type/issue-key"
+                ],
+                correctAnswer: 1,
+                explanation: "Le format 'type/issue-key/description-courte' (ex: feature/PROJ-101/inscription) permet une bonne intégration avec JIRA."
+            },
+            {
+                question: "Quel rôle est responsable de la résolution des obstacles dans une équipe SCRUM?",
+                options: [
+                    "Product Owner",
+                    "Scrum Master",
+                    "Lead Developer",
+                    "Project Manager"
+                ],
+                correctAnswer: 1,
+                explanation: "Le Scrum Master est responsable d'aider l'équipe à surmonter les obstacles qui entravent sa progression."
+            },
+            {
+                question: "Quelle série représente correctement la séquence de Fibonacci utilisée pour l'estimation en points story?",
+                options: [
+                    "1, 2, 4, 8, 16, 32",
+                    "1, 3, 5, 7, 9, 11",
+                    "1, 2, 3, 5, 8, 13",
+                    "1, 5, 10, 15, 20, 25"
+                ],
+                correctAnswer: 2,
+                explanation: "La suite de Fibonacci (1, 2, 3, 5, 8, 13, ...) est couramment utilisée pour l'estimation en points story en SCRUM."
+            },
+            {
+                question: "Dans JIRA, quel type de rapport montre la progression du travail pendant un sprint?",
+                options: [
+                    "Burndown Chart",
+                    "Velocity Chart",
+                    "Cumulative Flow Diagram",
+                    "Control Chart"
+                ],
+                correctAnswer: 0,
+                explanation: "Le Burndown Chart montre le travail restant à faire pendant un sprint, permettant de visualiser la progression."
+            },
+            {
+                question: "Quelle est la première étape pour configurer un projet SCRUM dans JIRA?",
+                options: [
+                    "Créer les Epics",
+                    "Configurer l'intégration GitHub",
+                    "Créer un nouveau projet avec le modèle SCRUM",
+                    "Ajouter les membres de l'équipe"
+                ],
+                correctAnswer: 2,
+                explanation: "La première étape est de créer un nouveau projet en sélectionnant le modèle SCRUM, qui préconfigure les workflows et types d'issues adaptés."
+            }
+        ];
+
+        // Variables pour suivre l'état du QCM
+        let currentQuestionIndex = 0;
+        let userAnswers = new Array(questions.length).fill(null);
+        let quizCompleted = false;
+
+        // Éléments DOM
+        const qcmContainer = document.getElementById('qcm-container');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const submitBtn = document.getElementById('submit-btn');
+        const currentQuestionElement = document.getElementById('current-question');
+        const totalQuestionsElement = document.getElementById('total-questions');
+        const progressBar = document.getElementById('progress-bar');
+        const qcmResults = document.getElementById('qcm-results');
+        const scoreElement = document.getElementById('score');
+        const correctAnswersElement = document.getElementById('correct-answers');
+        const incorrectAnswersElement = document.getElementById('incorrect-answers');
+        const scoreMessageElement = document.getElementById('score-message');
+        const correctAnswersList = document.getElementById('correct-answers-list');
+        const incorrectAnswersList = document.getElementById('incorrect-answers-list');
+        const restartBtn = document.getElementById('restart-btn');
+
+        // Initialisation
+        document.addEventListener('DOMContentLoaded', function() {
+            totalQuestionsElement.textContent = questions.length;
+            displayQuestion(currentQuestionIndex);
+            updateNavigationButtons();
+        });
+
+        // Afficher une question
+        function displayQuestion(index) {
+            const question = questions[index];
+            currentQuestionElement.textContent = index + 1;
+            
+            let optionsHtml = '';
+            const optionLetters = ['A', 'B', 'C', 'D'];
+            
+            question.options.forEach((option, i) => {
+                const isChecked = userAnswers[index] === i ? 'checked' : '';
+                optionsHtml += `
+                    <div class="qcm-option">
+                        <div class="option-letter">${optionLetters[i]}</div>
+                        <div class="flex-grow-1">
+                            <input class="form-check-input option-input" type="radio" name="qcm-option" id="option-${i}" value="${i}" ${isChecked} style="display: none;">
+                            <label class="form-check-label option-label w-100 d-block" for="option-${i}">
+                                ${option}
+                            </label>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            qcmContainer.innerHTML = `
+                <div class="card question-card">
+                    <div class="card-body">
+                        <h5 class="card-title">Question ${index + 1}: ${question.question}</h5>
+                        <div class="options-container mt-4">
+                            ${optionsHtml}
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            // Mettre à jour la barre de progression
+            const progress = ((index + 1) / questions.length) * 100;
+            progressBar.style.width = `${progress}%`;
+            progressBar.setAttribute('aria-valuenow', progress);
+            
+            // Ajouter des écouteurs d'événements aux options
+            document.querySelectorAll('.option-input').forEach(input => {
+                input.addEventListener('change', function() {
+                    userAnswers[currentQuestionIndex] = parseInt(this.value);
+                    updateNavigationButtons();
+                });
+            });
+            
+            // Ajouter également les écouteurs aux labels
+            document.querySelectorAll('.option-label').forEach(label => {
+                label.addEventListener('click', function() {
+                    const inputId = this.getAttribute('for');
+                    const input = document.getElementById(inputId);
+                    if (input) {
+                        input.checked = true;
+                        userAnswers[currentQuestionIndex] = parseInt(input.value);
+                        updateNavigationButtons();
+                    }
+                });
+            });
+        }
+
+        // Mettre à jour les boutons de navigation
+        function updateNavigationButtons() {
+            prevBtn.disabled = currentQuestionIndex === 0;
+            
+            if (currentQuestionIndex === questions.length - 1) {
+                nextBtn.style.display = 'none';
+                submitBtn.style.display = 'inline-block';
+            } else {
+                nextBtn.style.display = 'inline-block';
+                submitBtn.style.display = 'none';
+            }
+            
+            // Désactiver le bouton suivant si aucune réponse n'est sélectionnée
+            nextBtn.disabled = userAnswers[currentQuestionIndex] === null;
+        }
+
+        // Événements des boutons
+        prevBtn.addEventListener('click', function() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                displayQuestion(currentQuestionIndex);
+                updateNavigationButtons();
+            }
+        });
+
+        nextBtn.addEventListener('click', function() {
+            if (currentQuestionIndex < questions.length - 1 && userAnswers[currentQuestionIndex] !== null) {
+                currentQuestionIndex++;
+                displayQuestion(currentQuestionIndex);
+                updateNavigationButtons();
+            }
+        });
+
+        submitBtn.addEventListener('click', function() {
+            // Vérifier que toutes les questions sont répondues
+            const unanswered = userAnswers.filter(answer => answer === null).length;
+            if (unanswered > 0) {
+                if (!confirm(`Il vous reste ${unanswered} question(s) sans réponse. Voulez-vous vraiment soumettre le QCM ?`)) {
+                    return;
+                }
+            }
+            
+            calculateResults();
+            qcmResults.style.display = 'block';
+            quizCompleted = true;
+            
+            // Faire défiler jusqu'aux résultats
+            qcmResults.scrollIntoView({ behavior: 'smooth' });
+        });
+
+        restartBtn.addEventListener('click', function() {
+            // Réinitialiser le QCM
+            currentQuestionIndex = 0;
+            userAnswers = new Array(questions.length).fill(null);
+            quizCompleted = false;
+            
+            // Masquer les résultats
+            qcmResults.style.display = 'none';
+            
+            // Réafficher la première question
+            displayQuestion(currentQuestionIndex);
+            updateNavigationButtons();
+            
+            // Faire défiler jusqu'au QCM
+            document.getElementById('qcm').scrollIntoView({ behavior: 'smooth' });
+        });
+
+        // Calculer les résultats
+        function calculateResults() {
+            let correctCount = 0;
+            let correctQuestions = [];
+            let incorrectQuestions = [];
+            
+            for (let i = 0; i < questions.length; i++) {
+                const isCorrect = userAnswers[i] === questions[i].correctAnswer;
+                
+                if (isCorrect) {
+                    correctCount++;
+                    correctQuestions.push({
+                        index: i,
+                        question: questions[i].question,
+                        userAnswer: questions[i].options[userAnswers[i]],
+                        correctAnswer: questions[i].options[questions[i].correctAnswer],
+                        explanation: questions[i].explanation
+                    });
+                } else {
+                    incorrectQuestions.push({
+                        index: i,
+                        question: questions[i].question,
+                        userAnswer: userAnswers[i] !== null ? questions[i].options[userAnswers[i]] : "Aucune réponse",
+                        correctAnswer: questions[i].options[questions[i].correctAnswer],
+                        explanation: questions[i].explanation
+                    });
+                }
+            }
+            
+            const score = correctCount;
+            const percentage = (correctCount / questions.length) * 100;
+            
+            scoreElement.textContent = score;
+            correctAnswersElement.textContent = correctCount;
+            incorrectAnswersElement.textContent = questions.length - correctCount;
+            
+            // Afficher un message basé sur le score
+            let message = '';
+            let alertClass = '';
+            
+            if (percentage >= 80) {
+                message = 'Félicitations! Vous maîtrisez bien les concepts SCRUM et JIRA.';
+                alertClass = 'alert-success';
+            } else if (percentage >= 60) {
+                message = 'Bon travail! Vous avez une bonne compréhension des concepts.';
+                alertClass = 'alert-warning';
+            } else {
+                message = 'Continuez à apprendre! Revisitez les sections du guide pour améliorer vos connaissances.';
+                alertClass = 'alert-danger';
+            }
+            
+            scoreMessageElement.innerHTML = `<strong>${message}</strong>`;
+            scoreMessageElement.className = `alert ${alertClass}`;
+            
+            // Afficher les listes de réponses correctes et incorrectes
+            displayAnswerLists(correctQuestions, incorrectQuestions);
+        }
+
+        // Afficher les listes de réponses
+        function displayAnswerLists(correctQuestions, incorrectQuestions) {
+            // Réponses correctes
+            if (correctQuestions.length > 0) {
+                let correctHtml = '';
+                correctQuestions.forEach((item, listIndex) => {
+                    correctHtml += `
+                        <div class="result-item correct-result">
+                            <div class="result-question">${item.index + 1}. ${item.question}</div>
+                            <div class="result-answer"><span class="correct-indicator">✓ Votre réponse:</span> ${item.userAnswer}</div>
+                            <div class="answer-explanation">${item.explanation}</div>
+                        </div>
+                    `;
+                });
+                correctAnswersList.innerHTML = correctHtml;
+            } else {
+                correctAnswersList.innerHTML = '<p class="text-muted">Aucune réponse correcte.</p>';
+            }
+            
+            // Réponses incorrectes
+            if (incorrectQuestions.length > 0) {
+                let incorrectHtml = '';
+                incorrectQuestions.forEach((item, listIndex) => {
+                    incorrectHtml += `
+                        <div class="result-item incorrect-result">
+                            <div class="result-question">${item.index + 1}. ${item.question}</div>
+                            <div class="result-answer"><span class="incorrect-indicator">✗ Votre réponse:</span> ${item.userAnswer}</div>
+                            <div class="result-answer"><span class="correct-indicator">✓ Bonne réponse:</span> ${item.correctAnswer}</div>
+                            <div class="answer-explanation">${item.explanation}</div>
+                        </div>
+                    `;
+                });
+                incorrectAnswersList.innerHTML = incorrectHtml;
+            } else {
+                incorrectAnswersList.innerHTML = '<p class="text-muted">Aucune réponse incorrecte. Excellent!</p>';
+            }
+        }
+    </script>
+</body>
+</html>

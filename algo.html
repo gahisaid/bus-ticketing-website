@@ -1,0 +1,172 @@
+import React, { useState } from "react";
+
+// Affiche interactive pour les activités du Devoir N°02
+// Style: TailwindCSS (utiliser dans un projet Next.js / Create React App avec Tailwind configuré)
+// Composant par défaut exporté
+
+export default function ActivitesAlgorithmique() {
+  const [openId, setOpenId] = useState(null);
+
+  const activities = [
+    {
+      id: 1,
+      title: "Activité 01",
+      durationMin: 30,
+      resources: ["Entrée utilisateur", "conditions (if/elif/else)", "variables"] ,
+      objectives: [
+        "Catégoriser un enfant selon son âge (Poussin/Pupille/Minime/Cadet)",
+        "Utiliser des conditions chaîneées en Python",
+      ],
+      statement: `Écrire un algorithme qui demande l’âge d’un enfant à l’utilisateur et affiche sa catégorie :
+- Poussin si 6 ≤ age < 8
+- Pupille si 8 ≤ age < 10
+- Minime si 10 ≤ age < 12
+- Cadet si age ≥ 12`,
+      solution: `# Exemple de solution Python\nage = int(input("Entrez l'âge : "))\nif 6 <= age < 8:\n    print("Poussin")\nelif 8 <= age < 10:\n    print("Pupille")\nelif 10 <= age < 12:\n    print("Minime")\nelif age >= 12:\n    print("Cadet")\nelse:\n    print("Hors catégorie")`,
+    },
+    {
+      id: 2,
+      title: "Activité 02",
+      durationMin: 45,
+      resources: ["Boucles (for)", "print format", "listes / variables entières"],
+      objectives: [
+        "Afficher un histogramme textuel avec les lettres A, B et C",
+        "Maîtriser les boucles et la répétition (string multiplication)"
+      ],
+      statement: `Saisir trois entiers (0..15) pour A, B, C puis afficher un histogramme où chaque barre est constituée de la lettre correspondante.`,
+      solution: `# Exemple Python\na = int(input('Nombre de A (0..15): '))\nb = int(input('Nombre de B (0..15): '))\nc = int(input('Nombre de C (0..15): '))\nprint('A: ' + 'A'*a)\nprint('B: ' + 'B'*b)\nprint('C: ' + 'C'*c)`,
+    },
+    {
+      id: 3,
+      title: "Activité 03",
+      durationMin: 40,
+      resources: ["Boucles", "fonctions", "diviseurs"],
+      objectives: ["Déterminer si deux nombres sont amis (somme des diviseurs)", "Optimiser la recherche de diviseurs"],
+      statement: `Deux nombres n et m sont amis si la somme des diviseurs (sans n ni 1) de n est m et la somme des diviseurs de m est n. Écrire un algorithme qui vérifie si deux entiers sont amis.`,
+      solution: `def sum_divisors(x):\n    s = 0\n    for d in range(2, int(x**0.5)+1):\n        if x % d == 0:\n            s += d\n            other = x//d\n            if other != d:\n                s += other\n    return s\n# puis comparer sum_divisors(n) et m, sum_divisors(m) et n`,
+    },
+    {
+      id: 4,
+      title: "Activité 04",
+      durationMin: 25,
+      resources: ["Opérations sur chaînes", "modulo/divisions"],
+      objectives: ["Calculer l'image miroir d'un nombre (inversion des chiffres)"],
+      statement: `Lire un entier n et afficher son image miroir m (ex : 54321 -> 12345).`,
+      solution: `n = input('Entier: ')\nprint(n[::-1])\n# ou version arithmétique :\n# while n>0: digit = n%10; m = m*10 + digit; n//=10`,
+    },
+    {
+      id: 5,
+      title: "Activité 05",
+      durationMin: 35,
+      resources: ["Boucles", "opérations arithmétiques", "factorielle"],
+      objectives: ["Calculer S1, S2 et S3 (séries avec signes et factoriels)", "Utiliser les boucles et fonctions (factorielle)"] ,
+      statement: `Calculer : S1 = 1 + 2 + ... + N ; S2 = 1 + 2 - 3 + 4 - 5 + ... + N ; S3 = 1 + 1/2! + 1/3! + ... + 1/N!`,
+      solution: `# S1 : n*(n+1)//2\n# S2 : somme alternée selon le signe\n# S3 : utiliser factorial ou calculer iterativement les factorielles`,
+    },
+    {
+      id: 6,
+      title: "Activité 06",
+      durationMin: 30,
+      resources: ["Manipulation de chaînes", "arithmétique"],
+      objectives: ["Déterminer si un entier est symétrique (palindrome) et/ou propre"],
+      statement: `Saisir un entier N (>0) et déterminer s'il est : propre, symétrique, symétrique et propre, ou ni l'un ni l'autre. (Propre: N * unité = inverse de N).`,
+      solution: `s = str(N)\nrev = s[::-1]\nif s==rev: # symétrique\n# propre: vérifier la condition arithmétique`,
+    },
+    {
+      id: 7,
+      title: "Activité 07",
+      durationMin: 20,
+      resources: ["Boucles", "affichage progressif"],
+      objectives: ["Afficher la somme cumulative de 1 à N étape par étape"],
+      statement: `Lire N et afficher successivement : 1 ; 1+2=3 ; 1+2+3=6 ... jusqu'à N.`,
+      solution: `s = 0\nfor i in range(1, N+1):\n    s += i\n    print(' + '.join(map(str, range(1, i+1))) + ' = ' + str(s))`,
+    },
+    {
+      id: 8,
+      title: "Activité 08",
+      durationMin: 50,
+      resources: ["Boucles while", "opérations modulo/division"],
+      objectives: ["Générer la suite de Syracuse (3n+1) et compter le nombre d'itérations"],
+      statement: `Écrire un programme qui affiche les termes de la suite de Syracuse (Collatz) jusqu'à atteindre 1 ; afficher aussi le nombre d'itérations.`,
+      solution: `def syracuse(a):\n    cnt=0\n    while a!=1:\n        if a%2==0:\n            a//=2\n        else:\n            a = 3*a + 1\n        cnt+=1\n    return cnt`,
+    }
+  ];
+
+  return (
+    <div className="min-h-screen bg-gradient-to-b from-white to-slate-50 p-6 lg:p-12 font-sans">
+      <div className="max-w-4xl mx-auto bg-white rounded-2xl shadow-lg overflow-hidden">
+        <header className="p-6 bg-gradient-to-r from-cyan-500 to-blue-600 text-white">
+          <div className="flex items-center justify-between">
+            <div>
+              <h1 className="text-2xl font-bold">DEVOIR N° 02 — Les bases de l'algorithmique</h1>
+              <p className="mt-1 text-sm opacity-90">ISTA Ouarzazate — Développement Digital • Année 2025/2026 • Groupe DEV101</p>
+            </div>
+            <div className="text-right">
+              <span className="inline-block bg-white/20 px-3 py-1 rounded-full text-sm">Durée : 5 heures</span>
+            </div>
+          </div>
+        </header>
+
+        <main className="p-6 lg:p-8">
+          <section className="mb-6">
+            <h2 className="text-xl font-semibold text-slate-700">Activités</h2>
+            <p className="text-sm text-slate-500 mt-1">Cliquez sur une activité pour voir ses objectifs, ressources et la solution.</p>
+          </section>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {activities.map(act => (
+              <article key={act.id} className="border rounded-xl p-4 hover:shadow-md transition-shadow bg-gradient-to-b from-white to-slate-50">
+                <div className="flex items-start gap-4">
+                  <div className="w-12 h-12 flex items-center justify-center bg-white rounded-lg shadow-sm">
+                    <span className="text-lg font-bold text-cyan-600">{act.id}</span>
+                  </div>
+                  <div className="flex-1">
+                    <h3 className="text-lg font-semibold text-slate-800">{act.title}</h3>
+                    <p className="text-sm text-slate-600 mt-1 line-clamp-3">{act.statement}</p>
+                    <div className="mt-3 flex items-center justify-between">
+                      <div className="text-xs text-slate-500">Masse horaire : <strong>{act.durationMin} min</strong></div>
+                      <div className="flex gap-2">
+                        <button
+                          onClick={() => setOpenId(openId === act.id ? null : act.id)}
+                          className="text-sm px-3 py-1 rounded-md border border-cyan-600 text-cyan-700 hover:bg-cyan-50"
+                        >
+                          {openId === act.id ? 'Masquer' : 'Voir détails'}
+                        </button>
+                        <button
+                          onClick={() => alert('Solution — afficher dans un modal ou panneau (ici : copie simplifiée)\n\n' + act.solution)}
+                          className="text-sm px-3 py-1 rounded-md bg-cyan-600 text-white shadow-sm hover:opacity-95"
+                        >Afficher la solution</button>
+                      </div>
+                    </div>
+
+                    {openId === act.id && (
+                      <div className="mt-4 border-t pt-3">
+                        <h4 className="text-sm font-medium text-slate-700">Objectifs pédagogiques</h4>
+                        <ul className="mt-2 list-disc list-inside text-sm text-slate-600">
+                          {act.objectives.map((o, i) => <li key={i}>{o}</li>)}
+                        </ul>
+
+                        <h4 className="text-sm font-medium text-slate-700 mt-3">Ressources / éléments à mettre en jeu</h4>
+                        <ul className="mt-2 list-disc list-inside text-sm text-slate-600">
+                          {act.resources.map((r, i) => <li key={i}>{r}</li>)}
+                        </ul>
+
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+
+          <section className="mt-8 p-4 rounded-xl bg-gradient-to-r from-emerald-50 to-white border">
+            <h3 className="text-lg font-semibold text-slate-800">Objectifs pédagogiques (globaux)</h3>
+            <p className="text-sm text-slate-600 mt-2">Développer la logique algorithmique, la capacité à traduire une problématique en un algorithme, et maîtriser les constructions de base du langage Python : variables, conditions, boucles, fonctions et manipulation de chaînes et nombres.</p>
+          </section>
+        </main>
+
+        <footer className="p-4 border-t text-xs text-slate-500 text-center">Concepteur : Said GAHI • Module : Les Bases de l'algorithmique • Séquence 01 — Pratique</footer>
+      </div>
+    </div>
+  );
+}
